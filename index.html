@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de trafos (demo)</title>
+<meta name="theme-color" content="#1d4e89">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de campo, directa, para buscar rápido con una mano desde el celular
+   IDEA: el cartel de identificación pintado en el poste de la SET y la chapa remachada del trafo
+   PICTURE: la ficha abre con el cartel amarillo con el número grande, o con la chapa metálica del trafo
+   COLOUR and TYPE: azul COOP de los gaveteros, amarillo de cartel, gris acero; Barlow Condensed + Barlow
+   LAYOUT: buscador fijo arriba, filtros, lista de resultados; la ficha reemplaza la lista y se vuelve con ← */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f5,#0f141b);--ink:light-dark(#141a22,#e8edf3);--muted:light-dark(#5b6675,#9aa6b5);
+--frame:light-dark(#1d4e89,#1b3f6b);--frame2:light-dark(#163d6c,#132f51);--card:light-dark(#ffffff,#1a222c);
+--line:light-dark(#d5dbe3,#2a3542);--sub:light-dark(#e4e9f0,#232d39);--hi:#f2c230;--hiInk:#2a2100;
+--steel:light-dark(#c9d0d8,#3a4553);--steel2:light-dark(#aeb7c2,#2c3541);--warn:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+header{background:var(--frame);color:#fff;padding:14px max(4vw,14px) 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 var(--frame2)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:1000px;margin:0 auto 10px}
+header h1{margin:0;font-size:28px;line-height:1.05;font-weight:700}
+.top a{color:#fff;font-weight:600;font-size:15px;opacity:.9}
+.search{display:flex;gap:8px;max-width:1000px;margin:0 auto}
+.search input{flex:1;font:600 19px/1 Barlow,sans-serif;padding:12px 14px;border-radius:10px;border:0;background:#fff;color:#141a22;min-height:50px}
+.search input:focus{outline:3px solid var(--hi);outline-offset:1px}
+.search button{min-width:50px;border:0;border-radius:10px;background:var(--frame2);color:#fff;font-size:20px;cursor:pointer}
+.chips[hidden]{display:none}.chips{display:flex;gap:6px;flex-wrap:wrap;max-width:1000px;margin:10px auto 0}
+.fchip{font:600 14px/1 Barlow,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.fchip[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+main{padding:14px max(4vw,14px) 60px;max-width:1000px;margin:0 auto}
+.status{color:var(--muted);font-size:14px;margin:2px 0 12px}
+.hit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;cursor:pointer;font:inherit}
+.hit:focus-visible,.btn:focus-visible,.fchip:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.tag{min-width:76px;padding:6px 8px;border-radius:8px;background:var(--hi);color:#111;border:3px solid #111;font:700 24px/1 "Barlow Condensed",sans-serif;text-align:center;white-space:nowrap}
+.tag small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em}
+.tag.tr{background:linear-gradient(160deg,var(--steel),var(--steel2));border-color:var(--steel2);color:var(--ink)}
+.hit b{display:block;font:700 19px/1.2 "Barlow Condensed",sans-serif}
+.hit .sub{color:var(--muted);font-size:14px;line-height:1.35;display:block;margin-top:2px}
+.pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pill{font:600 13px/1 Barlow,sans-serif;padding:5px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.pill.m{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.snip{font-size:13.5px;color:var(--muted);margin-top:6px;display:block}
+.snip mark{background:var(--hi);color:var(--hiInk);border-radius:3px;padding:0 2px}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+.btn{font:600 15px/1 Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--frame);color:#fff;border-color:var(--frame)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.more{display:flex;justify-content:center;margin:6px 0 20px}
+/* ficha */
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:6px 0 16px}
+.sign{background:var(--hi);color:#111;border:5px solid #111;border-radius:10px;padding:10px 16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.sign small{display:block;font:700 16px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em}
+.sign span{display:block;font:700 clamp(48px,13vw,76px)/.95 "Barlow Condensed",sans-serif}
+.plate{position:relative;background:linear-gradient(160deg,var(--steel),var(--steel2));color:var(--ink);border-radius:8px;padding:14px 18px;min-width:180px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15),0 6px 0 rgba(0,0,0,.2)}
+.plate::before,.plate::after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--muted);top:7px}
+.plate::before{left:7px}.plate::after{right:7px}
+.plate small{display:block;font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.08em;opacity:.75}
+.plate span{display:block;font:700 clamp(42px,11vw,64px)/1 "Barlow Condensed",sans-serif}
+.plate i{display:block;font:600 15px/1.2 Barlow,sans-serif;font-style:normal;margin-top:4px}
+.hero h2{margin:0;font-size:clamp(24px,5vw,34px);line-height:1.08;text-wrap:balance}
+.hero p{margin:6px 0 0;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fact small{display:block;color:var(--muted);font-size:13px}
+.fact b{display:block;font:700 21px/1.15 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.fact a{color:inherit}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+summary{cursor:pointer;padding:12px 14px;font:700 19px/1.2 "Barlow Condensed",sans-serif;list-style:none;display:flex;justify-content:space-between;gap:10px;min-height:44px;align-items:center}
+summary::after{content:"+";font-size:22px;color:var(--muted)}details[open] summary::after{content:"–"}
+summary span{color:var(--muted);font:500 14px Barlow,sans-serif}
+dl{margin:0;padding:0 14px 12px;display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:0}
+dt,dd{padding:7px 0;border-top:1px solid var(--line);margin:0}
+dt{color:var(--muted);font-size:14px;padding-right:12px}
+dd{font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+ol.log{margin:0;padding:0 14px 14px 34px}
+ol.log li{padding:5px 0;border-top:1px solid var(--line)}
+ol.log li::marker{color:var(--muted);font-size:13px}
+.lbl{font:700 14px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:var(--muted);margin:12px 14px 4px}
+.note{color:var(--muted);font-size:13px;margin-top:22px}
+@media(max-width:600px){header h1{font-size:24px}.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,14px));padding-inline:max(4vw,14px)}.fchip{flex:none}.hero{grid-template-columns:1fr}.sign,.plate{justify-self:start}dl{grid-template-columns:1fr}dt{border-top:1px solid var(--line);padding-bottom:0}dd{border-top:0;padding-top:2px}.tag{min-width:64px;font-size:21px}}
+@media(prefers-reduced-motion:no-preference){.hit,.hero{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+.demo{font:700 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;background:var(--hi);color:var(--hiInk);padding:4px 7px;border-radius:5px;vertical-align:middle}
+.aviso{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--hi);border-radius:10px;padding:10px 12px;font-size:14.5px;margin:0 0 12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Buscador de trafos <span class="demo">DEMO</span></h1><a id="other" href="#" hidden></a></div>
+  <form class="search" id="f" role="search">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Nº interno, SET, marca, serie, usuario…" aria-label="Buscar">
+    <button type="button" id="clr" aria-label="Borrar búsqueda">✕</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <p class="aviso"><b>Versión de demostración.</b> Contiene solo algunas subestaciones de ejemplo y los datos sensibles están censurados (se ven como «xxxx»). Se muestran los nombres de todos los campos para ilustrar cómo funcionaría la herramienta.</p>
+  <p class="status" id="st">Cargando la base…</p>
+  <section id="res" aria-live="polite"></section>
+  <section id="ficha" hidden></section>
+  <p class="note" id="note"></p>
+</main>
+<script>
+{
+const CFG=(()=>{
+const coords=s=>{const m=String(s||'').replace(/°/g,'').trim().split(/\s+/).map(x=>parseFloat(x.replace(',','.')));return m.length===2&&m.every(isFinite)?m:null};
+const maps=c=>c?`https://www.google.com/maps?q=${c[0]},${c[1]}`:null;
+const trIds=s=>String(s||'').toUpperCase().match(/\b[A-Z]{1,2}\d{1,4}[A-Z]?\b/g)||[];
+const isSet=s=>/^\d+[A-Z]?$/i.test(String(s||'').trim());
+
+const U_SET='../demo-buscador-set/';
+const g=(r,k)=>{const i=F[k];return i==null?null:r[i]};
+return {kind:'trafo',prefix:'trafo',data:'trafos.json',file:'TRAFOS - Base de Datos',tagLabel:'TRAFO',
+ id:'N° INT TRAFO',exact:['UBICACIÓN simpl','Nº SERIE','ID'],strip:/^(trafo|transformador|tr)\s*(n[º°o]\.?\s*)?/,
+ key:['N° INT TRAFO','UBICACIÓN simpl','USUARIO','MARCA','TIPO','Nº SERIE','ALIM PPAL M T','DESTINO','TENSION (V)'],
+ snip:['OBSERVACIONES','Obs. Simpl.','DESCRIPCIÓN'],
+ filters:['ESTADO'],flabel:{'ESTADO':'Estado '},
+ open:['Identificación','Datos de chapa'],
+ other:U_SET?{url:U_SET,t:'Buscar SET →'}:null,
+ title:r=>[g(r,'POTENCIA (kVA)')!=null&&(g(r,'POTENCIA (kVA)')+' kVA'),g(r,'MARCA'),g(r,'TENSION (V)')&&(g(r,'TENSION (V)')+' V')].filter(Boolean).join(' · '),
+ subtitle:r=>{const u=g(r,'UBICACIÓN simpl');return [u!=null&&(isSet(u)?'En SET '+u:String(u)),g(r,'USUARIO')].filter(Boolean).join(' · ')},
+ pills:r=>[g(r,'ESTADO')&&('Estado '+g(r,'ESTADO')),g(r,'AÑO FAB')&&('Año '+g(r,'AÑO FAB')),g(r,'LIQ AISL'),g(r,'SITUACIÓN TRAFO')],
+ badge:(r,x)=>`<div class="plate"><small>N° INT TRAFO</small><span>${esc(x.id||'s/n')}</span><i>${esc([g(r,'POTENCIA (kVA)')!=null?g(r,'POTENCIA (kVA)')+' kVA':'',g(r,'MARCA')].filter(Boolean).join(' · '))}</i></div>`,
+ facts:r=>{const u=g(r,'UBICACIÓN simpl');
+  return [['Ubicación',u!=null?(isSet(u)?'SET '+u:u):null,U_SET&&isSet(u)?U_SET+'#set-'+String(u).trim():null],['Estado',g(r,'ESTADO')],['Estado SET',g(r,'ESTADO SET')],['Potencia',g(r,'POTENCIA (kVA)')!=null?g(r,'POTENCIA (kVA)')+' kVA':null],
+   ['Tensión',g(r,'TENSION (V)')&&g(r,'TENSION (V)')+' V'],['Marca y tipo',[g(r,'MARCA'),g(r,'TIPO')].filter(Boolean).join(' ')],['Nº serie',g(r,'Nº SERIE')],['Año fab.',g(r,'AÑO FAB')],
+   ['Grupo conexión',g(r,'G CONEX')],['Ucc',g(r,'TENS CC (%)')!=null?g(r,'TENS CC (%)')+' %':null],['TAP',g(r,'TAP')],
+   ['Aislante',[g(r,'LIQ AISL'),g(r,'LITROS')!=null?g(r,'LITROS')+' L':''].filter(Boolean).join(' · ')],['PCB',g(r,'SITUACIÓN TRAFO')]]},
+ links:r=>{const u=g(r,'UBICACIÓN simpl');return U_SET&&isSet(u)?[{t:'Ver SET '+u+' →',href:U_SET+'#set-'+String(u).trim(),pri:1}]:[]}};
+})();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':'';
+const slug=s=>String(s??'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let D=null,F={},recs=[],shown=50,filt=new Set(),last=null,fromList=false;
+
+function v(r,name){const i=F[name];return i==null?null:r[i]}
+function txt(x){return x==null?'':String(x)}
+
+function prep(){
+  D.campos.forEach((c,i)=>{F[c[0]]=i});
+  recs=D.filas.map(r=>{
+    const id=txt(v(r,CFG.id));
+    const key=norm(CFG.key.map(k=>txt(v(r,k))).join(' | '));
+    const all=norm(r.map(txt).join(' | '));
+    return {r,id,nid:norm(id),key,all,slug:slug(id)};
+  });
+}
+
+function chips(){
+  const cnt={};recs.forEach(x=>{for(const fc of CFG.filters){const val=txt(v(x.r,fc));if(val)(cnt[fc+'='+val]=(cnt[fc+'='+val]||0)+1)}});
+  const opts=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  $('chips').innerHTML=opts.map(([k,n])=>{const [fc,val]=k.split('=');const lab=(CFG.flabel[fc]||'')+val;
+    return `<button type="button" class="fchip" data-k="${esc(k)}" aria-pressed="${filt.has(k)}">${esc(lab)} · ${n}</button>`}).join('');
+}
+
+function score(x,toks,raw){
+  if(!toks.every(t=>x.all.includes(t)))return 0;
+  const q=toks.join(' ');let s=1;
+  if(x.nid===q||x.nid===raw)s+=1000;
+  else if(toks.length===1&&x.nid.startsWith(q))s+=300;
+  for(const t of toks){if(x.key.includes(t))s+=20}
+  if(toks.length>1&&x.key.includes(q))s+=200;
+  for(const extra of CFG.exact||[]){const ev=norm(v(x.r,extra));if(ev&&(ev===q||ev===raw))s+=500}
+  return s;
+}
+
+function snippet(x,toks){
+  for(const fld of CFG.snip){const t=txt(v(x.r,fld));const n=norm(t);
+    for(const k of toks){const p=n.indexOf(k);if(p>=0&&!x.key.includes(k)){
+      const a=Math.max(0,p-50),b=Math.min(t.length,p+k.length+70);
+      return (a?'…':'')+esc(t.slice(a,p))+'<mark>'+esc(t.slice(p,p+k.length))+'</mark>'+esc(t.slice(p+k.length,b))+(b<t.length?'…':'')}}}
+  return '';
+}
+
+function card(x,toks){
+  const r=x.r;const pills=CFG.pills(r).filter(Boolean);
+  const sn=toks.length?snippet(x,toks):'';
+  return `<button type="button" class="hit" data-s="${esc(x.slug)}">
+    <span class="tag ${CFG.kind==='trafo'?'tr':''}"><small>${esc(CFG.tagLabel)}</small>${esc(x.id||'s/n')}</span>
+    <span><b>${esc(CFG.title(r)||'Sin datos')}</b><span class="sub">${esc(CFG.subtitle(r))}</span>
+    <span class="pills">${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</span>${sn?`<span class="snip">${sn}</span>`:''}</span></button>`;
+}
+
+function list(){
+  const raw=norm($('q').value.trim());
+  const cleaned=raw.replace(CFG.strip,'').trim();
+  const toks=cleaned.split(/\s+/).filter(Boolean);
+  let L=recs;
+  if(filt.size){const by={};for(const k of filt){const [fc,val]=k.split('=');(by[fc]=by[fc]||new Set()).add(val)}
+    L=L.filter(x=>Object.entries(by).every(([fc,s])=>s.has(txt(v(x.r,fc)))))}
+  if(toks.length){L=L.map(x=>({x,s:score(x,toks,cleaned)})).filter(o=>o.s).sort((a,b)=>b.s-a.s).map(o=>o.x)}
+  else if(!filt.size){$('res').innerHTML='';$('st').textContent=`${recs.length} registros · escribí para buscar o elegí un filtro`;return}
+  $('st').textContent=`${L.length} resultado${L.length===1?'':'s'}`;
+  if(!L.length){$('res').innerHTML=`<div class="empty">No encontré «${esc($('q').value.trim())}».</div>`;return}
+  $('res').innerHTML=L.slice(0,shown).map(x=>card(x,toks)).join('')+
+    (L.length>shown?`<div class="more"><button type="button" class="btn" id="mas">Ver ${Math.min(50,L.length-shown)} más (de ${L.length-shown})</button></div>`:'');
+}
+
+function logList(t){
+  const parts=String(t).split(/(?<=\((?:[^()]*?\d{1,2}\/\d{1,2}\/\d{2,4}[^()]*|[A-Za-zÁÉÍÓÚáéíóú]{3,5}\.?\s?\/\s?\d{2,4}|\/\/)\))\s*\.?\s*(?=\S)/).map(s=>s.trim()).filter(s=>s.length>1);
+  if(parts.length<3)return `<dl><dd style="grid-column:1/-1">${esc(t)}</dd></dl>`;
+  return `<ol class="log">${parts.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`;
+}
+
+function ficha(x){
+  const r=x.r;
+  const secs=[];D.campos.forEach((c,i)=>{const val=r[i];if(val==null||val==='')return;let s=secs.find(z=>z.n===c[1]);if(!s)secs.push(s={n:c[1],f:[]});s.f.push([c[0],val])});
+  const open=new Set(CFG.open);
+  let h=`<div class="row" style="margin-bottom:6px"><button type="button" class="btn" id="back">← Volver</button>`+CFG.links(r).map(l=>`<a class="btn ${l.pri?'pri':''}" href="${esc(l.href)}"${ext(l.href)}>${esc(l.t)}</a>`).join('')+`</div>`;
+  h+=`<div class="hero">${CFG.badge(r,x)}<div><h2>${esc(CFG.title(r)||x.id)}</h2><p>${esc(CFG.subtitle(r))}</p></div></div>`;
+  h+=`<div class="facts">${CFG.facts(r).filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div class="fact"><small>${esc(f[0])}</small><b>${f[2]?`<a href="${esc(f[2])}"${ext(f[2])}>${esc(f[1])}</a>`:esc(f[1])}</b></div>`).join('')}</div>`;
+  for(const s of secs){
+    if(s.n==='Historial'){
+      h+=`<details ${open.has(s.n)?'open':''}><summary>${esc(s.n)}<span>${s.f.length} campo${s.f.length>1?'s':''}</span></summary>`+
+        s.f.map(([k,val])=>`<div class="lbl">${esc(k)}</div>`+(String(val).length>200?logList(val):`<dl><dd style="grid-column:1/-1">${esc(val)}</dd></dl>`)).join('')+`</details>`;
+    }else{
+      h+=`<details ${open.has(s.n)?'open':''}><summary>${esc(s.n)}<span>${s.f.length}</span></summary><dl>${s.f.map(([k,val])=>`<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('')}</dl></details>`;
+    }
+  }
+  $('ficha').innerHTML=h;
+}
+
+function route(){
+  const hs=decodeURIComponent(location.hash.slice(1));
+  const m=hs.startsWith(CFG.prefix+'-')?hs.slice(CFG.prefix.length+1):null;
+  const x=m!=null&&recs.find(z=>z.slug===m);
+  if(x){ficha(x);$('chips').hidden=true;$('ficha').hidden=false;$('res').hidden=true;$('st').hidden=true;scrollTo({top:0})}
+  else{$('chips').hidden=false;$('ficha').hidden=true;$('res').hidden=false;$('st').hidden=false;list();if(last!=null){scrollTo({top:last});last=null}}
+}
+
+$('res').addEventListener('click',e=>{
+  if(e.target.id==='mas'){shown+=50;list();return}
+  const b=e.target.closest('.hit');if(b){last=scrollY;fromList=true;location.hash=CFG.prefix+'-'+b.dataset.s}
+});
+$('ficha').addEventListener('click',e=>{if(e.target.id==='back'){if(fromList){fromList=false;history.back()}else location.hash=''}});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.fchip');if(!b)return;const k=b.dataset.k;filt.has(k)?filt.delete(k):filt.add(k);b.setAttribute('aria-pressed',filt.has(k));shown=50;if(location.hash)location.hash='';else list()});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{shown=50;if(location.hash)location.hash='';else list();try{localStorage.setItem(CFG.prefix+'_q',$('q').value)}catch(e){}},120)});
+$('f').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
+$('clr').onclick=()=>{$('q').value='';try{localStorage.removeItem(CFG.prefix+'_q')}catch(e){}if(location.hash)location.hash='';else list();$('q').focus()};
+window.addEventListener('hashchange',route);
+if(CFG.other){$('other').href=CFG.other.url;$('other').textContent=CFG.other.t;if(/^https?:/.test(CFG.other.url))$('other').target='_blank';$('other').hidden=false}
+try{const h=localStorage.getItem(CFG.prefix+'_q');if(h)$('q').value=h}catch(e){}
+
+fetch(CFG.data).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+  D=j;prep();chips();
+  $('note').textContent=`Demo basada en la estructura de la base «${CFG.file}» · ${recs.length} registros de ejemplo con datos censurados.`;
+  route();
+}).catch(e=>{$('st').textContent='No pude cargar la base ('+e.message+'). Recargá la página.'});
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
