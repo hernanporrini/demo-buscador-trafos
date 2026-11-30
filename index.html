@@ -50,6 +50,8 @@ main{padding:14px max(4vw,14px) 60px;max-width:1000px;margin:0 auto}
 .pill.m{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
 .snip{font-size:13.5px;color:var(--muted);margin-top:6px;display:block}
 .snip mark{background:var(--hi);color:var(--hiInk);border-radius:3px;padding:0 2px}
+.st-rojo{color:light-dark(#b42318,#ff7a6e);font-weight:700}.st-verde{color:light-dark(#1b7a34,#5fd068);font-weight:700}
+.pill.st-rojo{background:#c62828;border-color:#c62828;color:#fff}.pill.st-verde{background:#1b7a34;border-color:#1b7a34;color:#fff}
 .empty{padding:22px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
 .btn{font:600 15px/1 Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .btn.pri{background:var(--frame);color:#fff;border-color:var(--frame)}
@@ -120,7 +122,7 @@ const isSet=s=>/^\d+[A-Z]?$/i.test(String(s||'').trim());
 
 const U_SET='../demo-buscador-set/';
 const g=(r,k)=>{const i=F[k];return i==null?null:r[i]};
-return {kind:'trafo',prefix:'trafo',data:'trafos.json',file:'TRAFOS - Base de Datos',tagLabel:'TRAFO',
+return {kind:'trafo',st:{'ESTADO':'TR','ESTADO SET':'SET'},prefix:'trafo',data:'trafos.json',file:'TRAFOS - Base de Datos',tagLabel:'TRAFO',
  id:'N° INT TRAFO',exact:['UBICACIÓN simpl','Nº SERIE','ID'],strip:/^(trafo|transformador|tr)\s*(n[º°o]\.?\s*)?/,
  key:['N° INT TRAFO','UBICACIÓN simpl','USUARIO','MARCA','TIPO','Nº SERIE','ALIM PPAL M T','DESTINO','TENSION (V)'],
  snip:['OBSERVACIONES','Obs. Simpl.','DESCRIPCIÓN'],
@@ -129,10 +131,10 @@ return {kind:'trafo',prefix:'trafo',data:'trafos.json',file:'TRAFOS - Base de Da
  other:U_SET?{url:U_SET,t:'Buscar SET →'}:null,
  title:r=>[g(r,'POTENCIA (kVA)')!=null&&(g(r,'POTENCIA (kVA)')+' kVA'),g(r,'MARCA'),g(r,'TENSION (V)')&&(g(r,'TENSION (V)')+' V')].filter(Boolean).join(' · '),
  subtitle:r=>{const u=g(r,'UBICACIÓN simpl');return [u!=null&&(isSet(u)?'En SET '+u:String(u)),g(r,'USUARIO')].filter(Boolean).join(' · ')},
- pills:r=>[g(r,'ESTADO')&&('Estado '+g(r,'ESTADO')),g(r,'AÑO FAB')&&('Año '+g(r,'AÑO FAB')),g(r,'LIQ AISL'),g(r,'SITUACIÓN TRAFO')],
+ pills:r=>[g(r,'ESTADO')&&stp('ESTADO',g(r,'ESTADO')),g(r,'AÑO FAB')&&('Año '+g(r,'AÑO FAB')),g(r,'LIQ AISL'),g(r,'SITUACIÓN TRAFO')],
  badge:(r,x)=>`<div class="trafo"><svg viewBox="0 0 320 112" aria-hidden="true"><rect x="59" y="22" width="22" height="90" fill="#8f4a24"/><ellipse cx="70" cy="39.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="70" cy="34.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="70" cy="60.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="70" cy="55.5" rx="27" ry="7" fill="#a85a2e"/><ellipse cx="70" cy="82.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="70" cy="77.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="70" cy="103.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="70" cy="98.5" rx="27" ry="7" fill="#a85a2e"/><circle cx="70" cy="15" r="12" fill="#111"/><circle cx="70" cy="15" r="7.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="70" cy="15" r="4" fill="#111"/><rect x="149" y="22" width="22" height="90" fill="#8f4a24"/><ellipse cx="160" cy="39.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="160" cy="34.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="160" cy="60.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="160" cy="55.5" rx="27" ry="7" fill="#a85a2e"/><ellipse cx="160" cy="82.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="160" cy="77.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="160" cy="103.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="160" cy="98.5" rx="27" ry="7" fill="#a85a2e"/><circle cx="160" cy="15" r="12" fill="#111"/><circle cx="160" cy="15" r="7.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="160" cy="15" r="4" fill="#111"/><rect x="239" y="22" width="22" height="90" fill="#8f4a24"/><ellipse cx="250" cy="39.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="250" cy="34.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="250" cy="60.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="250" cy="55.5" rx="27" ry="7" fill="#a85a2e"/><ellipse cx="250" cy="82.0" rx="32" ry="8" fill="#7a3e1d"/><ellipse cx="250" cy="77.0" rx="32" ry="7" fill="#a85a2e"/><ellipse cx="250" cy="103.5" rx="27" ry="8" fill="#7a3e1d"/><ellipse cx="250" cy="98.5" rx="27" ry="7" fill="#a85a2e"/><circle cx="250" cy="15" r="12" fill="#111"/><circle cx="250" cy="15" r="7.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="250" cy="15" r="4" fill="#111"/></svg><div class="plate"><i class="rv a"></i><i class="rv b"></i><i class="rv c"></i><i class="rv d"></i><small>N° INT TRAFO</small><span>${esc(x.id||'s/n')}</span><i>${esc([g(r,'POTENCIA (kVA)')!=null?g(r,'POTENCIA (kVA)')+' kVA':'',g(r,'MARCA')].filter(Boolean).join(' · '))}</i></div></div>`,
  facts:r=>{const u=g(r,'UBICACIÓN simpl');
-  return [['Ubicación',u!=null?(isSet(u)?'SET '+u:u):null,U_SET&&isSet(u)?U_SET+'#set-'+String(u).trim():null],['Estado',g(r,'ESTADO')],['Estado SET',g(r,'ESTADO SET')],['Potencia',g(r,'POTENCIA (kVA)')!=null?g(r,'POTENCIA (kVA)')+' kVA':null],
+  return [['Ubicación',u!=null?(isSet(u)?'SET '+u:u):null,U_SET&&isSet(u)?U_SET+'#set-'+String(u).trim():null],['Estado',stt('ESTADO',g(r,'ESTADO')),null,stc('ESTADO',g(r,'ESTADO'))],['Estado SET',stt('ESTADO SET',g(r,'ESTADO SET')),null,stc('ESTADO SET',g(r,'ESTADO SET'))],['Potencia',g(r,'POTENCIA (kVA)')!=null?g(r,'POTENCIA (kVA)')+' kVA':null],
    ['Tensión',g(r,'TENSION (V)')&&g(r,'TENSION (V)')+' V'],['Marca y tipo',[g(r,'MARCA'),g(r,'TIPO')].filter(Boolean).join(' ')],['Nº serie',g(r,'Nº SERIE')],['Año fab.',g(r,'AÑO FAB')],
    ['Grupo conexión',g(r,'G CONEX')],['Ucc',g(r,'TENS CC (%)')!=null?g(r,'TENS CC (%)')+' %':null],['TAP',g(r,'TAP')],
    ['Aislante',[g(r,'LIQ AISL'),g(r,'LITROS')!=null?g(r,'LITROS')+' L':''].filter(Boolean).join(' · ')],['PCB',g(r,'SITUACIÓN TRAFO')]]},
@@ -141,6 +143,9 @@ return {kind:'trafo',prefix:'trafo',data:'trafos.json',file:'TRAFOS - Base de Da
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ST={SET:{F:['FUERA SERVICIO','st-rojo'],S:['EN SERVICIO','st-verde']},TR:{R:['EN RED','st-verde'],D:['DISPONIBLE',''],'F X PCB':['FINALIZADO c/ PCB',''],F:['FINALIZADO','']}};
+const stl=(f,v)=>{const m=CFG.st&&CFG.st[f]&&ST[CFG.st[f]];const k=String(v??'').trim().toUpperCase();return m&&m[k]?m[k]:[v,'']};
+const stt=(f,v)=>v==null?null:stl(f,v)[0],stc=(f,v)=>stl(f,v)[1],stp=(f,v)=>({t:stl(f,v)[0],c:stl(f,v)[1]});
 const ext=h=>/^https?:/.test(h)?' target="_blank" rel="noopener"':'';
 const slug=s=>String(s??'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
 let D=null,F={},recs=[],shown=50,filt=new Set(),last=null,fromList=false;
@@ -161,7 +166,7 @@ function prep(){
 function chips(){
   const cnt={};recs.forEach(x=>{for(const fc of CFG.filters){const val=txt(v(x.r,fc));if(val)(cnt[fc+'='+val]=(cnt[fc+'='+val]||0)+1)}});
   const opts=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  $('chips').innerHTML=opts.map(([k,n])=>{const [fc,val]=k.split('=');const lab=(CFG.flabel[fc]||'')+val;
+  $('chips').innerHTML=opts.map(([k,n])=>{const [fc,val]=k.split('=');const lab=CFG.st&&CFG.st[fc]?stt(fc,val):(CFG.flabel[fc]||'')+val;
     return `<button type="button" class="fchip" data-k="${esc(k)}" aria-pressed="${filt.has(k)}">${esc(lab)} · ${n}</button>`}).join('');
 }
 
@@ -190,7 +195,7 @@ function card(x,toks){
   return `<button type="button" class="hit" data-s="${esc(x.slug)}">
     <span class="tag ${CFG.kind==='trafo'?'tr':''}"><small>${esc(CFG.tagLabel)}</small>${esc(x.id||'s/n')}</span>
     <span><b>${esc(CFG.title(r)||'Sin datos')}</b><span class="sub">${esc(CFG.subtitle(r))}</span>
-    <span class="pills">${pills.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</span>${sn?`<span class="snip">${sn}</span>`:''}</span></button>`;
+    <span class="pills">${pills.map(p=>typeof p==='object'?`<span class="pill ${esc(p.c)}">${esc(p.t)}</span>`:`<span class="pill">${esc(p)}</span>`).join('')}</span>${sn?`<span class="snip">${sn}</span>`:''}</span></button>`;
 }
 
 function list(){
@@ -220,13 +225,13 @@ function ficha(x){
   const open=new Set(CFG.open);
   let h=`<div class="row" style="margin-bottom:6px"><button type="button" class="btn" id="back">← Volver</button>`+CFG.links(r).map(l=>`<a class="btn ${l.pri?'pri':''}" href="${esc(l.href)}"${ext(l.href)}>${esc(l.t)}</a>`).join('')+`</div>`;
   h+=`<div class="hero">${CFG.badge(r,x)}<div><h2>${esc(CFG.title(r)||x.id)}</h2><p>${esc(CFG.subtitle(r))}</p></div></div>`;
-  h+=`<div class="facts">${CFG.facts(r).filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div class="fact"><small>${esc(f[0])}</small><b>${f[2]?`<a href="${esc(f[2])}"${ext(f[2])}>${esc(f[1])}</a>`:esc(f[1])}</b></div>`).join('')}</div>`;
+  h+=`<div class="facts">${CFG.facts(r).filter(f=>f[1]!=null&&f[1]!=='').map(f=>`<div class="fact"><small>${esc(f[0])}</small><b class="${esc(f[3]||'')}">${f[2]?`<a href="${esc(f[2])}"${ext(f[2])}>${esc(f[1])}</a>`:esc(f[1])}</b></div>`).join('')}</div>`;
   for(const s of secs){
     if(s.n==='Historial'){
       h+=`<details ${open.has(s.n)?'open':''}><summary>${esc(s.n)}<span>${s.f.length} campo${s.f.length>1?'s':''}</span></summary>`+
         s.f.map(([k,val])=>`<div class="lbl">${esc(k)}</div>`+(String(val).length>200?logList(val):`<dl><dd style="grid-column:1/-1">${esc(val)}</dd></dl>`)).join('')+`</details>`;
     }else{
-      h+=`<details ${open.has(s.n)?'open':''}><summary>${esc(s.n)}<span>${s.f.length}</span></summary><dl>${s.f.map(([k,val])=>`<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join('')}</dl></details>`;
+      h+=`<details ${open.has(s.n)?'open':''}><summary>${esc(s.n)}<span>${s.f.length}</span></summary><dl>${s.f.map(([k,val])=>`<dt>${esc(k)}</dt><dd>${CFG.st&&CFG.st[k]?`<span class="${esc(stc(k,val))}">${esc(stt(k,val))}</span>`:esc(val)}</dd>`).join('')}</dl></details>`;
     }
   }
   $('ficha').innerHTML=h;
